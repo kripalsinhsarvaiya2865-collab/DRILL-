@@ -17,8 +17,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
     <style>
         :root {
-            --bg: #eceff1; --card: #ffffff; --accent: #1a73e8; --accent2: #546e7a;
-            --text: #222; --muted: #666; --border: #d5dae0; --danger: #e74c3c; --success: #27ae60;
+            --bg: #ffffff; --card: #ffffff; --accent: #222222; --accent2: #444444;
+            --text: #222; --muted: #666; --border: #d5dae0; --danger: #555555; --success: #555555;
         }
         * { box-sizing: border-box; }
         body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding-bottom: 75px; overflow-x: hidden; }
@@ -143,6 +143,23 @@
         .sp-logo { position: relative; width: 210px; height: 210px; border-radius: 50%; background: transparent; overflow: hidden; }
         .sp-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
         .sp-title { margin-top: 34px; font-size: 18px; font-weight: 800; letter-spacing: .6px; color: #14532d; text-align: center; }
+
+        /* ===== Simple white theme overrides ===== */
+        .app-header { background: #fff; color: #222; border-bottom: 1px solid var(--border); }
+        .card, .chart-card { box-shadow: none; }
+        .btn, .date-nav-btn { background: #fff !important; color: #222 !important; border: 1px solid #999 !important; }
+        .remove-item-btn, .remove-gen-btn { background: #fff !important; color: #222 !important; border: 1px solid #999 !important; }
+        .total-box, .day-total-box { background: #fff; color: #222; border: 1px solid var(--border); }
+        .stat-card { background: #fff !important; color: #222 !important; border: 1px solid var(--border); }
+        .badge, .badge-green, .leave-badge { background: #eee; color: #333; }
+        th, th[class] { background: #f2f2f2 !important; color: #222 !important; border-bottom: 1px solid var(--border); }
+        td.td-date, td.td-ink, td.td-type-item, td.td-type-gen, td.td-type-leave { background: #fff !important; color: #222; }
+        .summary-header td, .pdf-range, .calc-preview, .gen-preview-row, .item-entry-row, .gen-entry-row { background: #fff !important; color: #222; border-color: var(--border); }
+        .gen-entry-row .gen-row-label, .pdf-range-title { color: #222; }
+        .search-select-item:hover, .search-select-item:active { background: #f2f2f2; color: #222; }
+        .nav-btn.active { color: #222; }
+        input, select, .search-select-input { background-color: #fff; }
+        #splash .sp-title { color: #222; }
     </style>
 </head>
 <body>
@@ -221,37 +238,26 @@
             <button onclick="loadReport()" class="btn btn-primary">🔍 View Report</button>
         </div>
 
-        <div id="grandTotalDisplay" class="total-box" style="display:none;">Grand Total: ₹ 0.00</div>
-
-        <!-- Stats Cards -->
-        <div class="stats-grid" id="statsGrid" style="display:none;">
-            <div class="stat-card sc-blue">
-                <span class="s-val" id="statAvg">₹0</span>
-                <span class="s-lbl">📅 Average/Day</span>
+        <div id="repTop" style="display:none;gap:8px;align-items:flex-start;margin-bottom:14px;">
+            <!-- Chart (left) -->
+            <div class="chart-card" id="chartCard" style="flex:1 1 0;min-width:0;margin-bottom:0;padding:8px;">
+                <h3 style="font-size:11px;">Day-wise Income</h3>
+                
+                <div style="position:relative;height:200px;">
+                    <canvas id="incomeChart"></canvas>
+                </div>
             </div>
-            <div class="stat-card sc-green">
-                <span class="s-val" id="statDays">0</span>
-                <span class="s-lbl">🗓️ Days Worked</span>
-            </div>
-            <div class="stat-card sc-orange">
-                <span class="s-val" id="statItem">₹0</span>
-                <span class="s-lbl">⚙️ Item Income</span>
-            </div>
-            <div class="stat-card sc-purple">
-                <span class="s-val" id="statGen">₹0</span>
-                <span class="s-lbl">🛠️ General Income</span>
-            </div>
-        </div>
-
-        <!-- Day-wise Income Chart -->
-        <div class="chart-card" id="chartCard">
-            <h3>📊 Day-wise Income Chart</h3>
-            <div class="chart-legend">
-                <span><span class="leg-dot" style="background:#1a73e8;"></span>Item Income</span>
-                <span><span class="leg-dot" style="background:#90a4ae;"></span>General Work</span>
-            </div>
-            <div style="position:relative;height:220px;">
-                <canvas id="incomeChart"></canvas>
+            <!-- Summary list (right) -->
+            <div style="flex:0 0 42%;max-width:190px;border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+                <table style="min-width:0;font-size:11px;">
+                    <tbody>
+                        <tr><td style="text-align:left;">કુલ આવક</td><td style="text-align:right;font-weight:700;" id="statTotal">₹0</td></tr>
+                        <tr><td style="text-align:left;">Average/Day</td><td style="text-align:right;font-weight:700;" id="statAvg">₹0</td></tr>
+                        <tr><td style="text-align:left;">Item Income</td><td style="text-align:right;font-weight:700;" id="statItem">₹0</td></tr>
+                        <tr><td style="text-align:left;">General Income</td><td style="text-align:right;font-weight:700;" id="statGen">₹0</td></tr>
+                        <tr><td style="text-align:left;">Days Worked</td><td style="text-align:right;font-weight:700;" id="statDays">0</td></tr>
+                    </tbody>
+                </table>
             </div>
         </div>
 
@@ -336,7 +342,7 @@
 
         <div class="card">
             <h3>🛠️ General Work Types</h3>
-            <div style="background:#eef3fb;border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px;color:var(--accent);">
+            <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:12px;font-size:12px;color:#222;">
                 ℹ️ General Work rate: <strong>₹38.33 per hour</strong>
             </div>
             <label>Work Name</label>
@@ -387,7 +393,7 @@
         <input type="hidden" id="editGenId">
         <label>Work Name</label>
         <input type="text" id="editGenName" placeholder="Work Name">
-        <div style="background:#eef3fb;border-radius:8px;padding:8px;margin-bottom:12px;font-size:12px;color:var(--accent);">
+        <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:12px;font-size:12px;color:#222;">
             Rate fixed: <strong>₹38.33/hr</strong>
         </div>
         <div class="modal-btns">
@@ -782,9 +788,12 @@
 
         // Build full date range list (if from/to set, fill missing dates)
         const allDatesInRange = [];
+        // છેલ્લી એન્ટ્રી તારીખ (બધા ડેટામાંથી) — તેના પછીની તારીખો Missing ન ગણવી
+        const lastEntryDate = snap.docs.map(d => d.data().date).filter(x => x).sort().pop() || '';
         if (f && t) {
             let cur = new Date(f + 'T00:00:00');
-            const end = new Date(t + 'T00:00:00');
+            const endStr = (lastEntryDate && lastEntryDate < t) ? lastEntryDate : t;
+            const end = new Date(endStr + 'T00:00:00');
             while (cur <= end) {
                 const pad2 = n => String(n).padStart(2,'0');
                 allDatesInRange.push(`${cur.getFullYear()}-${pad2(cur.getMonth()+1)}-${pad2(cur.getDate())}`);
@@ -797,10 +806,10 @@
         allDatesInRange.forEach(date => {
             if (!grouped[date]) {
                 // Missing date — no entry at all
-                dailyHtml += `<tr style="background:#fff5f5;">
-                    <td class="td-date" style="color:#c0392b;">${fmtDate(date)}</td>
-                    <td colspan="6" style="text-align:left;color:#c0392b;font-weight:600;">
-                        ⚠️ <span style="background:#e74c3c;color:white;border-radius:6px;font-size:11px;padding:2px 8px;">Missing</span>
+                dailyHtml += `<tr>
+                    <td class="td-date">${fmtDate(date)}</td>
+                    <td colspan="6" style="text-align:left;color:#555;font-weight:600;">
+                        <span class="leave-badge">Missing</span>
                         &nbsp;કોઈ Entry નથી
                     </td>
                     <td style="color:#aaa;">—</td>
@@ -880,13 +889,8 @@
         document.getElementById('reportData').innerHTML = dailyHtml ||
             '<tr><td colspan="9" style="color:var(--muted);padding:20px;">No records found for this period.</td></tr>';
 
-        const totalBox = document.getElementById('grandTotalDisplay');
-        totalBox.style.display = 'block';
-        totalBox.textContent = `કુલ આવક (Total Inkam): ₹ ${totalRs.toFixed(2)}`;
-
-        // Stats
-        const sg = document.getElementById('statsGrid');
-        sg.style.display = 'grid';
+        document.getElementById('repTop').style.display = 'flex';
+        document.getElementById('statTotal').textContent = '₹'+totalRs.toFixed(2);
         document.getElementById('statAvg').textContent  = daysWorked>0 ? '₹'+Math.round(totalRs/daysWorked) : '₹0';
         document.getElementById('statDays').textContent = daysWorked;
         document.getElementById('statItem').textContent = '₹'+totalItemRs.toFixed(0);
@@ -901,17 +905,14 @@
                 type: 'bar',
                 data: {
                     labels: dayLabels,
-                    datasets: [
-                        { label: 'Item Income', data: dayItemArr, backgroundColor: '#1a73e8', borderRadius: 4 },
-                        { label: 'General Work', data: dayGenArr, backgroundColor: '#90a4ae', borderRadius: 4 }
-                    ]
+                    datasets: [{ label: 'Income', data: dayItemArr.map((v,i) => parseFloat((v + dayGenArr[i]).toFixed(2))), backgroundColor: '#333333', borderRadius: 3 }]
                 },
                 options: {
                     responsive: true, maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
-                        x: { stacked: true, ticks: { font: { size: 9 }, maxRotation: 45 } },
-                        y: { stacked: true, ticks: { font: { size: 9 }, callback: v => '₹'+v } }
+                        x: { ticks: { font: { size: 9 }, maxRotation: 45 } },
+                        y: { ticks: { font: { size: 9 }, callback: v => '₹'+v } }
                     }
                 }
             });
@@ -1001,7 +1002,7 @@
         const colR  = pageW - colRW - 2;
 
         /* Top blue accent bar */
-        doc.setFillColor(26, 115, 232);
+        doc.setFillColor(60, 60, 60);
         doc.rect(0, 0, pageW, 2, 'F');
 
         /* Bottom separator */
@@ -1017,7 +1018,7 @@
 
         /* Blue underline */
         const tW = doc.getTextWidth("DRISHTI FLANGES AND METAL");
-        doc.setFillColor(26, 115, 232);
+        doc.setFillColor(60, 60, 60);
         doc.rect(lx, 15.5, tW, 0.9, 'F');
 
         /* Subtitle + Operator */
@@ -1034,7 +1035,7 @@
         /* Date details — label in blue bold, value in dark normal */
         const dl = (label, value, y) => {
             doc.setFontSize(7); doc.setFont(undefined, 'bold');
-            doc.setTextColor(26, 115, 232);
+            doc.setTextColor(60, 60, 60);
             const labelStr = label + " : ";
             doc.text(labelStr, lx, y);
             const labelW = doc.getTextWidth(labelStr);
